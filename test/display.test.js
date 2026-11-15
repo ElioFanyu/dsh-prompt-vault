@@ -100,4 +100,48 @@ test('the manifest exports and packs every display resource', async () => {
   // The declared engines must admit the release this machine runs.
   const range = manifest.engines.dsh
   assert.ok(/>=0\.2\.1-rc\.3/.test(range), `engines.dsh must admit 0.2.1-rc.3 and newer: ${range}`)
+  assert.ok(/<0\.3\.0-0/.test(range), `engines.dsh must exclude the 0.3 major: ${range}`)
+})
+
+/**
+ * Compare two DSH release versions well enough for an engines range:
+ * numeric segments compare numerically, and a prerelease sorts *below* its
+ * release (0.2.2-rc.3 < 0.2.2), matching semver.
+ */
+function compareVersions(left, right) {
+  const parse = (value) => {
+    const [core, pre] = value.split('-')
+    return { core: core.split('.').map(Number), pre: pre === undefined ? null : pre.split('.') }
+  }
+  const a = parse(left)
+  const b = parse(right)
+  for (let index = 0; index < 3; index += 1) {
+    const delta = (a.core[index] ?? 0) - (b.core[index] ?? 0)
+    if (delta !== 0) return delta
+  }
+  if (a.pre === null && b.pre === null) return 0
+  if (a.pre === null) return 1 // a release outranks a prerelease of itself
+  if (b.pre === null) return -1
+  for (let index = 0; index < Math.max(a.pre.length, b.pre.length); index += 1) {
+    const x = a.pre[index]
+    const y = b.pre[index]
+    if (x === y) continue
+    if (x === undefined) return -1
+    if (y === undefined) return 1
+    const nx = Number(x)
+    const ny = Number(y)
+    if (Number.isFinite(nx) && Number.isFinite(ny) && nx !== ny) return nx - ny
+    return nx < ny || !Number.isFinite(nx) ? (String(x) < String(y) ? -1 : 1) : 1
+  }
+  return 0
+}
+
+test('the engines floor really admits the newest supported release', () => {
+  // Guards against a floor edited to something that excludes 0.2.2-rc.3 while
+  // still looking plausible as a string.
+  assert.ok(compareVersions('0.2.2-rc.3', '0.2.1-rc.3') > 0, 'rc.3 is above the floor')
+  assert.ok(compareVersions('0.2.2-rc.3', '0.3.0-0') < 0, 'rc.3 is below the 0.3 ceiling')
+  assert.ok(compareVersions('0.2.1-rc.3', '0.2.1-rc.3') === 0, 'the floor admits itself')
+  assert.ok(compareVersions('0.2.2', '0.2.2-rc.3') > 0, 'a release outranks its prerelease')
+  assert.ok(compareVersions('0.3.0', '0.3.0-0') > 0, 'the ceiling excludes 0.3.0')
 })

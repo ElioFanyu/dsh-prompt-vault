@@ -60,7 +60,7 @@ dsh plugin --profile <profile> add link:<本仓库路径>
 或用 `plugin_manager` 的 `install_bundle`，`target` 传本仓库的绝对路径。
 装完刷新页面，输入框工具栏就会出现「提示词」按钮。
 
-要求 DSH `>=0.2.1-rc.3 <0.3.0-0`，Node `>=20`。已在 **0.2.2-rc.2** 上适配并验证。
+要求 DSH `>=0.2.1-rc.3 <0.3.0-0`，Node `>=20`。已在 **0.2.2-rc.3** 上适配并验证。
 
 ## 存到哪
 
@@ -154,19 +154,34 @@ DSH 里打开面板确认。
 
 ## 版本适配记录
 
-按 DSH 升级指南逐条核对过从 `0.2.1-rc.3` 到 `0.2.2-rc.2` 的变更：
+按 DSH 升级指南逐条核对过从 `0.2.1-rc.3` 到 `0.2.2-rc.3` 的变更。相关指南目录只有
+`v0.2.1-rc.4`、`v0.2.2-alpha.*`、`v0.2.2-rc.1` 三个，**没有 `v0.2.2-rc.2` 目录**，
+即 rc.2 → rc.3 之间没有文档记录的破坏性变更；即便如此仍逐个复核了实际接口。
 
 | 变更 | 是否影响本插件 |
 | --- | --- |
-| 自定义 Client 浮层需显式声明 macOS 窗口区域 | **是**，已修：面板加上 `data-window-drag-exclude` |
-| `BundleInfo.update` 取代 `updatable` | 否，本插件不读 `listBundles()` |
-| `Session.append` 支持数组重载 | 否，不替换该方法 |
+| 自定义 Client 浮层需显式声明 macOS 窗口区域（rc.1） | **是**，已修：面板加上 `data-window-drag-exclude` |
+| `BundleInfo.update` 取代 `updatable`（rc.1） | 否，不读 `listBundles()` |
+| `Session.append` 支持数组重载（rc.1） | 否，不替换该方法 |
+| Reasoning Body Slot 改用 `rawText`（rc.4） | 否，不向 `conversation.chat.reasoning.body` 贡献内容 |
+| 模型列表自动刷新（rc.4） | 否，不缓存模型列表 |
+| `SandboxUnsupportedPolicyError` 移除（rc.4） | 否，未导入该包 |
 | 账号通知 / Forge / CUA / 终端 / Web 搜索计费 | 否，均未使用 |
 | `dsh-doc` 取代 Creator 模式技能 | 否，与运行时代码无关 |
 
-`prompt_vault` 工具的 `ctx.tools.register`、HTTP 路由的 `webServer.register`、
-`conversation.input.left` 槽位与 composer 的 `captureInsertion`/`insertText`
-在 0.2.2-rc.2 上逐一复核过，签名不变。
+在 0.2.2-rc.3 上逐项实测过的接口：
+
+- `ctx.tools.register` —— `prompt_vault` 工具注册成功，六个 action 全部可用（另起一个
+  agent 独立跑完 where/list/save/get/remove/list 六步）
+- `webServer.register`（prefix 路由）—— `/dsh-prompt-vault/*` 的 save/get/remove
+  在运行实例上完整往返，多行正文保真
+- `conversation.input.left` 槽位 —— 注册项 `dsh-prompt-vault` 状态为 `active: true`
+- composer 的 `captureInsertion` / `insertText` —— 从 rc.3 的 client bundle 中读出原文，
+  仍是 `({...this.caretSpan(), draftRev: this.rev})` 与 `insertAsyncText(span, text)`，未变
+- 12 个 `--dsw-alias-*` 主题 token —— `Theme.listTokens` 全部仍在
+- `dsh.client` 声明 —— rc.3 的校验器仍只接受 `platform` / `inject` / `external` / `immediately`
+- `meta.detail` / `detailMaxBytes` / `detailImageMaxBytes` —— rc.3 的 Plugin Manager 仍支持
+
 
 ## 已知限制
 
