@@ -100,7 +100,8 @@ test('the manifest exports and packs every display resource', async () => {
   // The declared engines must admit the release this machine runs.
   const range = manifest.engines.dsh
   assert.ok(/>=0\.2\.1-rc\.3/.test(range), `engines.dsh must admit 0.2.1-rc.3 and newer: ${range}`)
-  assert.ok(/<0\.3\.0-0/.test(range), `engines.dsh must exclude the 0.3 major: ${range}`)
+  assert.ok(/<0\.4\.0-0/.test(range), `engines.dsh must exclude the 0.4 major: ${range}`)
+  assert.ok(!/<0\.3\.0-0/.test(range), `engines.dsh must no longer stop before the 0.3 line: ${range}`)
 })
 
 /**
@@ -136,12 +137,12 @@ function compareVersions(left, right) {
   return 0
 }
 
-test('the engines floor really admits the newest supported release', () => {
-  // Guards against a floor edited to something that excludes 0.2.2-rc.3 while
-  // still looking plausible as a string.
-  assert.ok(compareVersions('0.2.2-rc.3', '0.2.1-rc.3') > 0, 'rc.3 is above the floor')
-  assert.ok(compareVersions('0.2.2-rc.3', '0.3.0-0') < 0, 'rc.3 is below the 0.3 ceiling')
+test('the engines range really admits the newest supported release', () => {
+  // Guards against a floor or ceiling edited to something that excludes
+  // 0.3.0-rc.1 while still looking plausible as a string.
+  assert.ok(compareVersions('0.3.0-rc.1', '0.2.1-rc.3') > 0, 'the running release is above the floor')
+  assert.ok(compareVersions('0.3.0-rc.1', '0.4.0-0') < 0, 'the running release is below the ceiling')
   assert.ok(compareVersions('0.2.1-rc.3', '0.2.1-rc.3') === 0, 'the floor admits itself')
   assert.ok(compareVersions('0.2.2', '0.2.2-rc.3') > 0, 'a release outranks its prerelease')
-  assert.ok(compareVersions('0.3.0', '0.3.0-0') > 0, 'the ceiling excludes 0.3.0')
+  assert.ok(compareVersions('0.4.0', '0.4.0-0') > 0, 'the ceiling excludes 0.4.0')
 })

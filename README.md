@@ -60,7 +60,7 @@ dsh plugin --profile <profile> add link:<本仓库路径>
 或用 `plugin_manager` 的 `install_bundle`，`target` 传本仓库的绝对路径。
 装完刷新页面，输入框工具栏就会出现「提示词」按钮。
 
-要求 DSH `>=0.2.1-rc.3 <0.3.0-0`，Node `>=20`。已在 **0.2.2-rc.5** 上适配并验证。
+要求 DSH `>=0.2.1-rc.3 <0.4.0-0`，Node `>=20`。已在 **0.3.0-rc.1** 上适配并验证。
 
 ## 存到哪
 
@@ -153,6 +153,45 @@ npm test
 DSH 里打开面板确认。
 
 ## 版本适配记录
+
+最新一轮适配目标是 **0.3.0-rc.1**，上一轮是 0.2.2-rc.5。
+
+### 0.2.2-rc.5 → 0.3.0-rc.1
+
+从 rc.5 到 0.3.0-rc.1，指南新增 6 节（`v0.2.2-rc.5`、`v0.2.3-alpha.1`～`v0.2.3-alpha.4`、
+`v0.3.0-alpha.1`）。逐条核对后，落在本插件用到的面上的只有 Client 侧这几条：
+
+| 变更 | 是否影响本插件 |
+| --- | --- |
+| 客户端插件运行在 React 19 上（alpha.2） | 否，只用 `useState` / `useRef(null)` / `useEffect` / `useSyncExternalStore` / `createElement` / `createPortal`，没有 React 19 移除的 API |
+| 每个 Slot 组件收到必需的 `useTheme` 标准 prop（alpha.2） | 否，组件把 `props` 整体透传，多出来的 prop 不参与渲染 |
+| `ui-slots` / `ui-primitives` / `ui-dockkit` 改为 `immediately` 动态插件包（alpha.2） | 否，只按服务名依赖 `slots` 与 `locale`，不 import 这三个包 |
+| Component Factory / list slot 新增 DOM 根元素（alpha.2） | 否，`>` 选择器与 `parentElement` 只作用于插件自己的 DOM，不跨 slot 边界 |
+| `conversation.session.panel.indicator` 移除（alpha.3） | 否，不使用会话面板角标 |
+| `@deepseek-ai/dsh-client-ui-rewind` 移除（0.3.0-alpha.1） | 否，不使用 rewind |
+| Node 24.22.3+ / 26.13.1+ 要求（alpha.1） | 否，插件自身仍声明 `node >=20` |
+
+其余各节都不涉及本插件使用的接口：Session data 重构、exec-host 改名、session panel activities、
+projection 的发布与停摆、Forge 列表查询、pi-ai 模型目录、CUA、PTC 协议、office 技能合并、
+个性化推荐与 deepseek-chat-import bundle 移除等。
+
+在 0.3.0-rc.1 运行实例上实测过的接口：
+
+- `engines.dsh` —— 上限从 `<0.3.0-0` 放宽到 `<0.4.0-0`（下限仍是 `>=0.2.1-rc.3`）；
+  `plugin_manager` 的兼容性校验回 `applied`，不再报 `incompatible-version`
+- `tools.register` —— `prompt_vault` 工具注册成功，`where` 返回真实库目录与当前条数
+- `webServer.register`（prefix 路由）—— 路由表里确有该前缀：未注册路径回 404，
+  `/dsh-prompt-vault/config` 与 `/list` 回 401（路由在，只是命令行客户端没有 GUI 的凭据）；
+  `WebRoute.handler(req, res, peer?)` 的签名与「`auth` 默认必须有凭据」都没变
+- `conversation.input.left` 槽位 —— 注册项 `dsh-prompt-vault`（order 6）状态为 `active: true`
+- `InputActions` —— `captureInsertion()` 仍是 `({...this.caretSpan(), draftRev: this.rev})`，
+  `insertText(text, span)` 与 `setDraft(text)` 均仍在
+- `locale` 服务 —— `getSnapshot` / `subscribe` / `bind(ns)` 仍在；`slots.register` 的 `locale` 选项仍是合法字段
+- 12 个 `--dsw-alias-*` 主题 token —— `Theme.listTokens` 全部仍在
+- `data-window-drag-exclude` —— `dsh-web-frontend` 的 CSS 仍在读取该属性（仅 macOS 生效）
+- `dsh.client` 的 `immediately` —— `dsh-client-modules` 仍支持
+
+### 0.2.1-rc.3 → 0.2.2-rc.5
 
 按 DSH 升级指南逐条核对过从 `0.2.1-rc.3` 到 `0.2.2-rc.5` 的变更。
 
