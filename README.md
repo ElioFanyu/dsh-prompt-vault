@@ -60,7 +60,7 @@ dsh plugin --profile <profile> add link:<本仓库路径>
 或用 `plugin_manager` 的 `install_bundle`，`target` 传本仓库的绝对路径。
 装完刷新页面，输入框工具栏就会出现「提示词」按钮。
 
-要求 DSH `>=0.2.1-rc.3 <0.4.0-0`，Node `>=20`。已在 **0.3.0-rc.1** 上适配并验证。
+要求 DSH `>=0.2.1-rc.3 <0.4.0-0`，Node `>=20`。已在 **0.3.0-rc.2** 上适配并验证。
 
 ## 存到哪
 
@@ -154,7 +154,25 @@ DSH 里打开面板确认。
 
 ## 版本适配记录
 
-最新一轮适配目标是 **0.3.0-rc.1**，上一轮是 0.2.2-rc.5。
+最新一轮适配目标是 **0.3.0-rc.2**，上一轮是 0.3.0-rc.1，再上一轮 0.2.2-rc.5。
+
+### 0.3.0-rc.1 → 0.3.0-rc.2
+
+指南只新增一节「自动电脑操作从可选组合包移入内置插件配置」（`v0.3.0-rc.1`），
+外加 `v0.3.0-rc.2` 一节讲 `make clean` 时清理旧 CUA 原生构建产物——两者都与本插件无关。
+
+在 rc.2 上把插件依赖的每一个面重新核对了一遍，全部照旧：
+
+- `conversation.input.left` 槽位 —— 注册项 `dsh-prompt-vault`（order 6）仍 `active: true`
+- `webServer.register`（prefix 路由）—— 未注册路径回 404，`/dsh-prompt-vault/config` 与
+  `/list` 回 401（路由在，只是命令行客户端没有 GUI 的凭据）
+- `tools.register` —— `prompt_vault` 的 `where` 正常返回库目录与条数
+- `InputActions` —— `captureInsertion()` 仍是 `({...this.caretSpan(), draftRev: this.rev})`，
+  `insertText(text, span)` 与 `setDraft(text)` 都还在
+- `slots.register` 的 `locale` 选项 —— 仍是合法字段
+- 12 个 `--dsw-alias-*` 主题 token —— `Theme.listTokens` 里全部仍在
+
+`engines.dsh` 的上限 `<0.4.0-0` 本来就覆盖 rc.2，所以这一轮只升版本号，不动声明。
 
 ### 0.2.2-rc.5 → 0.3.0-rc.1
 
