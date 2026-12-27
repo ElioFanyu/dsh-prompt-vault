@@ -100,8 +100,8 @@ test('the manifest exports and packs every display resource', async () => {
   // The declared engines must admit the release this machine runs.
   const range = manifest.engines.dsh
   assert.ok(/>=0\.2\.1-rc\.3/.test(range), `engines.dsh must admit 0.2.1-rc.3 and newer: ${range}`)
-  assert.ok(/<0\.4\.0-0/.test(range), `engines.dsh must exclude the 0.4 major: ${range}`)
-  assert.ok(!/<0\.3\.0-0/.test(range), `engines.dsh must no longer stop before the 0.3 line: ${range}`)
+  assert.ok(/<0\.5\.0-0/.test(range), `engines.dsh must exclude the 0.5 major: ${range}`)
+  assert.ok(!/<0\.4\.0-0/.test(range), `engines.dsh must no longer stop before the 0.4 line: ${range}`)
 })
 
 /**

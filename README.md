@@ -60,7 +60,7 @@ dsh plugin --profile <profile> add link:<本仓库路径>
 或用 `plugin_manager` 的 `install_bundle`，`target` 传本仓库的绝对路径。
 装完刷新页面，输入框工具栏就会出现「提示词」按钮。
 
-要求 DSH `>=0.2.1-rc.3 <0.4.0-0`，Node `>=20`。已在 **0.3.0-rc.2** 上适配并验证。
+要求 DSH `>=0.2.1-rc.3 <0.5.0-0`，Node `>=20`。已在 **0.4.0-rc.1** 上适配并验证。
 
 ## 存到哪
 
@@ -154,7 +154,16 @@ DSH 里打开面板确认。
 
 ## 版本适配记录
 
-最新一轮适配目标是 **0.3.0-rc.2**，上一轮是 0.3.0-rc.1，再上一轮 0.2.2-rc.5。
+最新一轮适配目标是 **0.4.0-rc.1**，上一轮是 0.3.0-rc.2，再上一轮 0.3.0-rc.1。
+
+### 0.3.0-rc.4 → 0.4.0-rc.1（2.0.0）
+
+- `engines.dsh` 上界从 `<0.4.0-0` 抬到 `<0.5.0-0`，放行 0.4.0-rc.1。
+- 按 0.4 升级指南逐条核对：本插件只用到 `conversation.input.left` 槽位、
+  `InputActions` 与 `--dsw-alias-*` 主题 token；`conversation.chat.node` 的宽度变量重置
+  与 `conversation.input.left`（在输入区）无关，滚动标记、关联服务键、`ctx.on` 选项等
+  也不涉及。0.4.0-rc.1 运行实例上注册项 `dsh-prompt-vault` 为 `active: true`。
+- `test/display.test.js` 里的上界断言同步改为 `<0.5.0-0`；`npm test` 24/24 通过。
 
 ### 0.3.0-rc.1 → 0.3.0-rc.2
 
